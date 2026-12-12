@@ -6,11 +6,12 @@ RUN apk add --no-cache git
 
 WORKDIR /app
 
-# Copy dependency files first
-# COPY go.mod go.sum* ./
-COPY go.mod *.go ./
-RUN go mod tidy && \
-    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o monitor .
+# Copy dependency files first, so the module download is cached
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY *.go ./
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o monitor .
 
 # --- Stage 2: The Final Image ---
 FROM alpine:3.23.3
