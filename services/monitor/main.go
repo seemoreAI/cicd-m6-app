@@ -14,7 +14,7 @@ var ctx = context.Background()
 
 const cErrorCode = 500
 
-// CategorizeTask identifies if a task is 'Actionble' or 'Done'.
+// CategorizeTask identifies if a task is 'Actionble' or 'Done'. but it is not a perfect implementation. It is a simple function that checks the status of a task and returns a category. In a real-world scenario, you would want to parse the JSON and check the status field properly.
 func CategorizeTask(status string) string {
 	if status == "Completed" || status == "Archived" {
 		return "Finished"

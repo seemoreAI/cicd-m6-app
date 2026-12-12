@@ -15,7 +15,7 @@ public class TaskArchiver {
     @Autowired
     private TaskProcessor processor; // Inject the logic processor
 
-    // This makes the Java service "Self-Triggering"
+    // This makes the Java service "Self-Triggering" and it will run every 10 seconds to check for completed tasks in Redis.
     @Scheduled(fixedRate = 10000) // Runs every 10 seconds
     public void archiveCompletedTasks() {
         System.out.println("Looking for tasks to archive ...");

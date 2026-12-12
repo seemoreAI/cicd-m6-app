@@ -6,7 +6,7 @@ import os
 
 app = Flask(__name__)
 
-# these are giving us flexibility
+# these are giving us flexibility and allowing us to run the app in different environments
 REDIS_HOST = os.getenv('REDIS_HOST', 'redis-db')
 REDIS_PORT = os.getenv('REDIS_PORT', 6379)
 REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
