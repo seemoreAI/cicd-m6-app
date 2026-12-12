@@ -24,7 +24,7 @@ jobs:
           cd task-manager-infra
 
           export FRONTEND_IMAGE="${{ env.REGISTRY_URL }}/task-manager-frontend:$FRONTEND_TAG"
-          yq -i 'if .kind == "Deployment" then (.spec.template.spec.containers[] | select(.name == "frontend") | .image) = strenv(FRONTEND_IMAGE) else . end' manifests/frontend.yaml
+          yq -iy "if .kind == \"Deployment\" then (.spec.template.spec.containers[] | select(.name == \"frontend\") | .image) = \"$FRONTEND_IMAGE\" else . end" manifests/frontend.yaml
           yq -i ".frontend.tag = \"$FRONTEND_TAG\"" charts/task-manager/values.yaml
           yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-frontend\") ).newTag = \"$FRONTEND_TAG\"" kustomize/overlays/prd/kustomization.yaml
 
