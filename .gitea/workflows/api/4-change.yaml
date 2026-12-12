@@ -26,7 +26,8 @@ jobs:
           cd task-manager-infra
 
           # 2. Update Version using yq
-          yq -i "( .spec.containers[] | select(.name == \"api\") ).image = \"${{ env.REGISTRY_URL }}/task-manager-api:$API_TAG\"" manifests/api.yaml
+          export API_IMAGE="${{ env.REGISTRY_URL }}/task-manager-api:$API_TAG"
+          yq -i 'if .kind == "Pod" then (.spec.containers[] | select(.name == "api") | .image) = strenv(API_IMAGE) else . end' manifests/api.yaml
           yq -i ".api.tag = \"$API_TAG\"" charts/task-manager/values.yaml
           yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-api\") ).newTag = \"$API_TAG\"" kustomize/overlays/prd/kustomization.yaml
 

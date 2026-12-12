@@ -23,7 +23,8 @@ jobs:
           git clone http://${{ secrets.REPO_USER }}:${{ secrets.REPO_PASS }}@${{ env.GITEA_URL }}/${{ secrets.REPO_USER }}/task-manager-infra.git
           cd task-manager-infra
 
-          yq -i "( .spec.template.spec.containers[] | select(.name == \"frontend\") ).image = \"${{ env.REGISTRY_URL }}/task-manager-frontend:$FRONTEND_TAG\"" manifests/frontend.yaml
+          export FRONTEND_IMAGE="${{ env.REGISTRY_URL }}/task-manager-frontend:$FRONTEND_TAG"
+          yq -i 'if .kind == "Deployment" then (.spec.template.spec.containers[] | select(.name == "frontend") | .image) = strenv(FRONTEND_IMAGE) else . end' manifests/frontend.yaml
           yq -i ".frontend.tag = \"$FRONTEND_TAG\"" charts/task-manager/values.yaml
           yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-frontend\") ).newTag = \"$FRONTEND_TAG\"" kustomize/overlays/prd/kustomization.yaml
 
