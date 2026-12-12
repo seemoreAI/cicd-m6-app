@@ -1,0 +1,6 @@
+# Files used on Linux must keep LF line endings
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+*.sh text eol=lf
+mvnw text eol=lf

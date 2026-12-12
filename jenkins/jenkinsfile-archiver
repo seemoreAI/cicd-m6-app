@@ -28,7 +28,8 @@ pipeline {
             }
             steps {
                 sh '''
-                echo '* Do some important linting stuff ...'
+                cd services/archiver
+                ./mvnw -B -q -Dmaven.repo.local="$WORKSPACE/.m2" -DskipTests compile
                 '''
             }
         }
@@ -48,7 +49,8 @@ pipeline {
             }
             steps {
                 sh '''
-                echo '* Do some important testing stuff ...'
+                cd services/archiver
+                ./mvnw -B -Dmaven.repo.local="$WORKSPACE/.m2" test
                 '''
             }
         }

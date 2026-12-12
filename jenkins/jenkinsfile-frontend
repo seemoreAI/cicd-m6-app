@@ -19,16 +19,9 @@ pipeline {
                     expression { return params.FORCE_ALL }
                 }
             }
-            agent {
-                docker {
-                    image 'node:20.20-trixie'
-                    label 'docker'
-                    args '-u root' 
-                }
-            }
             steps {
                 sh '''
-                echo '* Do some important linting stuff ...'
+                ./services/frontend/test/ci_smoke_test.sh lint
                 '''
             }
         }
@@ -39,16 +32,9 @@ pipeline {
                     expression { return params.FORCE_ALL }
                 }
             }
-            agent {
-                docker {
-                    image 'eclipse-temurin:21-jdk-jammy'
-                    label 'docker'
-                    args '-u root' 
-                }
-            }
             steps {
                 sh '''
-                echo '* Do some important testing stuff ...'
+                ./services/frontend/test/ci_smoke_test.sh test
                 '''
             }
         }

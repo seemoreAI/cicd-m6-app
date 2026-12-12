@@ -11,6 +11,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: services/monitor/go.mod
+          cache: false
+
       - name: Linting
+        working-directory: services/monitor
         run: |
-          echo '* Do some important linting stuff ...'
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Files not formatted with gofmt:"; echo "$unformatted"; exit 1
+          fi
+          go vet ./...

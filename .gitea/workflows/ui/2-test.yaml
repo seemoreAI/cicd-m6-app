@@ -11,6 +11,5 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Testing
-        run: |
-          echo '* Do some important testing stuff ...'
+      - name: Testing (smoke test in a container)
+        run: ./services/frontend/test/ci_smoke_test.sh test

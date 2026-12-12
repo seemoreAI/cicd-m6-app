@@ -28,7 +28,13 @@ pipeline {
             }
             steps {
                 sh '''
-                echo '* Do some important linting stuff ...'
+                cd services/monitor
+                export GOPATH="$WORKSPACE/.go" GOCACHE="$WORKSPACE/.gocache"
+                unformatted=$(gofmt -l .)
+                if [ -n "$unformatted" ]; then
+                    echo "Files not formatted with gofmt:"; echo "$unformatted"; exit 1
+                fi
+                go vet ./...
                 '''
             }
         }
@@ -41,14 +47,16 @@ pipeline {
             }
             agent {
                 docker {
-                    image 'eclipse-temurin:21-jdk-jammy'
+                    image 'golang:1.21-bookworm'
                     label 'docker'
                     args '-u root' 
                 }
             }
             steps {
                 sh '''
-                echo '* Do some important testing stuff ...'
+                cd services/monitor
+                export GOPATH="$WORKSPACE/.go" GOCACHE="$WORKSPACE/.gocache"
+                go test -v ./...
                 '''
             }
         }

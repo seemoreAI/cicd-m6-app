@@ -28,7 +28,12 @@ pipeline {
             }
             steps {
                 sh '''
-                echo '* Do some important linting stuff ...'
+                cd services/api
+                pip install -q flake8
+                # Fail on syntax errors and undefined names
+                flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+                # Report style issues without failing the build
+                flake8 . --count --exit-zero --max-line-length=120 --statistics
                 '''
             }
         }
@@ -48,7 +53,9 @@ pipeline {
             }
             steps {
                 sh '''
-                echo '* Do some important testing stuff ...'
+                cd services/api
+                pip install -q -r requirements.txt pytest
+                python -m pytest -v
                 '''
             }
         }
