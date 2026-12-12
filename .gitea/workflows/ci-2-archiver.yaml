@@ -1,0 +1,27 @@
+name: Task Manager Archiver
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/archiver/**'
+  workflow_dispatch:
+
+jobs:
+  arc_lint:
+    uses: ./.gitea/workflows/arc/1-lint.yaml
+
+  arc_test:
+    needs: arc_lint
+    uses: ./.gitea/workflows/arc/2-test.yaml
+
+  arc_build:
+    needs: arc_test
+    uses: ./.gitea/workflows/arc/3-build.yaml
+
+  arc_deploy:
+    needs: arc_build
+    uses: ./.gitea/workflows/arc/4-deploy.yaml
+    secrets: inherit

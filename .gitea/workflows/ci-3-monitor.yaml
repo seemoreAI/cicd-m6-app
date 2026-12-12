@@ -1,0 +1,27 @@
+name: Task Manager Monitor
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/monitor/**'
+  workflow_dispatch:
+
+jobs:
+  mon_lint:
+    uses: ./.gitea/workflows/mon/1-lint.yaml
+
+  mon_test:
+    needs: mon_lint
+    uses: ./.gitea/workflows/mon/2-test.yaml
+
+  mon_build:
+    needs: mon_test
+    uses: ./.gitea/workflows/mon/3-build.yaml
+
+  mon_deploy:
+    needs: mon_build
+    uses: ./.gitea/workflows/mon/4-deploy.yaml
+    secrets: inherit

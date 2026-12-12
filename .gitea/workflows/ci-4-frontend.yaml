@@ -1,0 +1,27 @@
+name: Task Manager Frontend
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/frontend/**'
+  workflow_dispatch:
+
+jobs:
+  ui_lint:
+    uses: ./.gitea/workflows/ui/1-lint.yaml
+
+  ui_test:
+    needs: ui_lint
+    uses: ./.gitea/workflows/ui/2-test.yaml
+
+  ui_build:
+    needs: ui_test
+    uses: ./.gitea/workflows/ui/3-build.yaml
+
+  ui_deploy:
+    needs: ui_build
+    uses: ./.gitea/workflows/ui/4-deploy.yaml
+    secrets: inherit

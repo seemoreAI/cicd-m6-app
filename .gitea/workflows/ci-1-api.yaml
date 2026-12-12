@@ -1,0 +1,27 @@
+name: Task Manager API
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/api/**'
+  workflow_dispatch:
+
+jobs:
+  api_lint:
+    uses: ./.gitea/workflows/api/1-lint.yaml
+
+  api_test:
+    needs: api_lint
+    uses: ./.gitea/workflows/api/2-test.yaml
+
+  api_build:
+    needs: api_test
+    uses: ./.gitea/workflows/api/3-build.yaml
+
+  api_deploy:
+    needs: api_build
+    uses: ./.gitea/workflows/api/4-deploy.yaml
+    secrets: inherit
