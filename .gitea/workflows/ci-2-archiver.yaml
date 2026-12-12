@@ -21,7 +21,7 @@ jobs:
     needs: arc_test
     uses: ./.gitea/workflows/arc/3-build.yaml
 
-  arc_deploy:
+  arc_change:
     needs: arc_build
-    uses: ./.gitea/workflows/arc/4-deploy.yaml
+    uses: ./.gitea/workflows/arc/4-change.yaml
     secrets: inherit

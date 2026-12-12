@@ -21,7 +21,7 @@ jobs:
     needs: ui_test
     uses: ./.gitea/workflows/ui/3-build.yaml
 
-  ui_deploy:
+  ui_change:
     needs: ui_build
-    uses: ./.gitea/workflows/ui/4-deploy.yaml
+    uses: ./.gitea/workflows/ui/4-change.yaml
     secrets: inherit

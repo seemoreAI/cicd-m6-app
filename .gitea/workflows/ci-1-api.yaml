@@ -21,7 +21,7 @@ jobs:
     needs: api_test
     uses: ./.gitea/workflows/api/3-build.yaml
 
-  api_deploy:
+  api_change:
     needs: api_build
-    uses: ./.gitea/workflows/api/4-deploy.yaml
+    uses: ./.gitea/workflows/api/4-change.yaml
     secrets: inherit

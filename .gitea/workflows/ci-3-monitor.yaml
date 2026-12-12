@@ -21,7 +21,7 @@ jobs:
     needs: mon_test
     uses: ./.gitea/workflows/mon/3-build.yaml
 
-  mon_deploy:
+  mon_change:
     needs: mon_build
-    uses: ./.gitea/workflows/mon/4-deploy.yaml
+    uses: ./.gitea/workflows/mon/4-change.yaml
     secrets: inherit

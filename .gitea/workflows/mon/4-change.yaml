@@ -1,0 +1,33 @@
+name: Task Manager Monitor Change
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  GITEA_URL: 192.168.56.12:3000
+  REGISTRY_URL: 192.168.56.12:5000
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update the image tag
+        run: |
+          hash=${{ gitea.sha }}
+          export MONITOR_TAG=${hash::10}
+
+          git config --global user.name "Gitea CI"
+          git config --global user.email "ci@gitea.local"
+
+          git clone http://${{ secrets.REPO_USER }}:${{ secrets.REPO_PASS }}@${{ env.GITEA_URL }}/${{ secrets.REPO_USER }}/task-manager-infra.git
+          cd task-manager-infra
+
+          yq -i "( .spec.containers[] | select(.name == \"monitor\") ).image = \"${{ env.REGISTRY_URL }}/task-manager-monitor:$MONITOR_TAG\"" manifests/monitor.yaml
+          yq -i ".monitor.tag = \"$MONITOR_TAG\"" charts/task-manager/values.yaml
+          yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-monitor\") ).newTag = \"$MONITOR_TAG\"" kustomize/overlays/prd/kustomization.yaml
+
+          git add manifests/monitor.yaml charts/task-manager/values.yaml kustomize/overlays/prd/kustomization.yaml
+          git commit -m "deploy: update monitor to $MONITOR_TAG from app repo"
+          git push origin main
+

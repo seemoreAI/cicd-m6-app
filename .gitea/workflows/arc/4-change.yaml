@@ -1,0 +1,33 @@
+name: Task Manager Archiver Change
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  GITEA_URL: 192.168.56.12:3000
+  REGISTRY_URL: 192.168.56.12:5000
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update the image tag
+        run: |
+          hash=${{ gitea.sha }}
+          export ARC_TAG=${hash::10}
+
+          git config --global user.name "Gitea CI"
+          git config --global user.email "ci@gitea.local"
+
+          git clone http://${{ secrets.REPO_USER }}:${{ secrets.REPO_PASS }}@${{ env.GITEA_URL }}/${{ secrets.REPO_USER }}/task-manager-infra.git
+          cd task-manager-infra
+
+          yq -i "( .spec.containers[] | select(.name == \"archiver\") ).image = \"${{ env.REGISTRY_URL }}/task-manager-archiver:$ARC_TAG\"" manifests/archiver.yaml
+          yq -i ".archiver.tag = \"$ARC_TAG\"" charts/task-manager/values.yaml
+          yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-archiver\") ).newTag = \"$ARC_TAG\"" kustomize/overlays/prd/kustomization.yaml
+
+          git add manifests/archiver.yaml charts/task-manager/values.yaml kustomize/overlays/prd/kustomization.yaml
+          git commit -m "deploy: update archiver to $ARC_TAG from app repo"
+          git push origin main
+          
