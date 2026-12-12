@@ -10,8 +10,6 @@ pipeline {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         DOCKER = "192.168.56.12"
         REGISTRY_URL = "${DOCKER}:5000"
-        SOPS_AGE_KEY = credentials('sops-age-key')
-        RELEASE_NAME = "demo"
     }
     stages {
         stage('Lint the Frontend') {
@@ -70,7 +68,7 @@ pipeline {
 				'''
             }
         }
-        stage('Deploy the Frontend') {
+        stage('Change the Frontend') {
             when { 
                 anyOf {
                     changeset "services/frontend/**" 
@@ -78,9 +76,27 @@ pipeline {
                 }
             }
             steps {
-                sh '''
-                helm secrets upgrade --install ${RELEASE_NAME} ./charts/task-manager --reuse-values --set frontend.tag=${IMAGE_TAG} -f ./charts/task-manager/secrets.enc.yaml --atomic --timeout 5m --wait
-                '''
+                withCredentials([
+                    usernamePassword(credentialsId: 'infra-repo-creds', passwordVariable: 'REPO_PASS', usernameVariable: 'REPO_USER'),
+                ]) {
+                    script {
+                        sh "git clone http://${REPO_USER}:${REPO_PASS}@192.168.56.12:3000/vagrant/task-manager-infra.git infra-repo"
+
+                        dir('infra-repo') {
+                            sh "yq -iy '( .spec.template.spec.containers[] | select(.name == \"frontend\") ).image = \"${REGISTRY_URL}/task-manager-frontend:${BUILD_NUMBER}\"' manifests/frontend.yaml"
+                            sh "yq -iy '.frontend.tag = \"${BUILD_NUMBER}\"' charts/task-manager/values.yaml"
+                            sh "yq -iy '( .images[] | select(.name == \"${REGISTRY_URL}/task-manager-frontend\") ).newTag = \"${BUILD_NUMBER}\"' kustomize/overlays/prd/kustomization.yaml"
+
+                            sh """
+                                git config user.name "Jenkins CI"
+                                git config user.email "ci@jenkins.local"
+                                git add .
+                                git commit -m "jenkins: update frontend to build ${BUILD_NUMBER}"
+                                git push origin main
+                            """
+                        }
+                    }
+                }
             }
         }
         stage('Clean')
