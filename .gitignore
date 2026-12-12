@@ -1,0 +1,16 @@
+# Backup copies
+*.bak
+*.final
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Java
+services/archiver/target/
+
+# Node
+node_modules/
+test-results/
+playwright-report/
