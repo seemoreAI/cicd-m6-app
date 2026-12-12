@@ -12,23 +12,13 @@ jobs:
   change:
     runs-on: ubuntu-latest
     steps:
-      - name: Update the image tag
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Update the image tag in the infra repo
+        env:
+          INFRA_REPO_URL: http://${{ secrets.REPO_USER }}:${{ secrets.REPO_PASS }}@${{ env.GITEA_URL }}/${{ secrets.REPO_USER }}/task-manager-infra.git
+          CI_NAME: Gitea
         run: |
           hash=${{ gitea.sha }}
-          export FRONTEND_TAG=${hash::10}
-
-          git config --global user.name "Gitea CI"
-          git config --global user.email "ci@gitea.local"
-
-          git clone http://${{ secrets.REPO_USER }}:${{ secrets.REPO_PASS }}@${{ env.GITEA_URL }}/${{ secrets.REPO_USER }}/task-manager-infra.git
-          cd task-manager-infra
-
-          export FRONTEND_IMAGE="${{ env.REGISTRY_URL }}/task-manager-frontend:$FRONTEND_TAG"
-          yq -i "if .kind == \"Deployment\" then (.spec.template.spec.containers[] | select(.name == \"frontend\") | .image) = \"$FRONTEND_IMAGE\" else . end" manifests/frontend.yaml
-          yq -i ".frontend.tag = \"$FRONTEND_TAG\"" charts/task-manager/values.yaml
-          yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-frontend\") ).newTag = \"$FRONTEND_TAG\"" kustomize/overlays/prd/kustomization.yaml
-
-          git add manifests/frontend.yaml charts/task-manager/values.yaml kustomize/overlays/prd/kustomization.yaml
-          git commit -m "deploy: update frontend to $FRONTEND_TAG from app repo"
-          git push origin main
-
+          ./scripts/update-infra.sh frontend "${hash::10}"
