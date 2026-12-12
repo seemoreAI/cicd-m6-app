@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"log"
 	"os"
 
@@ -14,13 +15,45 @@ var ctx = context.Background()
 
 const cErrorCode = 500
 
-// CategorizeTask identifies if a task is 'Actionble' or 'Done'. but it is not a perfect implementation. It is a simple function that checks the status of a task and returns a category. In a real-world scenario, you would want to parse the JSON and check the status field properly.
+const (
+	categoryActive   = "Active"
+	categoryFinished = "Finished"
+)
+
+// CategorizeTask identifies if a task status is 'Active' or 'Finished'.
 func CategorizeTask(status string) string {
 	if status == "Completed" || status == "Archived" {
-		return "Finished"
+		return categoryFinished
 	}
 
-	return "Active"
+	return categoryActive
+}
+
+// TaskStatus extracts the "status" field from a task stored as JSON by the API.
+// It returns an empty string if the JSON cannot be parsed.
+func TaskStatus(taskJSON string) string {
+	var task struct {
+		Status string `json:"status"`
+	}
+
+	if err := json.Unmarshal([]byte(taskJSON), &task); err != nil {
+		return ""
+	}
+
+	return task.Status
+}
+
+// CountTasks counts active and finished tasks from their JSON representations.
+func CountTasks(tasksJSON []string) (active, finished int) {
+	for _, taskJSON := range tasksJSON {
+		if CategorizeTask(TaskStatus(taskJSON)) == categoryFinished {
+			finished++
+		} else {
+			active++
+		}
+	}
+
+	return active, finished
 }
 
 func main() {
@@ -62,23 +95,14 @@ func main() {
 	app.Get("/metrics", func(context *fiber.Ctx) error {
 		keys, _ := rdb.Keys(ctx, "task:*").Result()
 
-		activeCount := 0
-		finishedCount := 0
+		tasks := make([]string, 0, len(keys))
 
 		for _, key := range keys {
 			taskJSON, _ := rdb.Get(ctx, key).Result()
-
-			// We use our tested function here!
-			// We'll assume a simple string search for this demo
-			// or a proper JSON unmarshal if you want to be fancy.
-			category := CategorizeTask(taskJSON)
-
-			if category == "Completed" {
-				finishedCount++
-			} else {
-				activeCount++
-			}
+			tasks = append(tasks, taskJSON)
 		}
+
+		activeCount, finishedCount := CountTasks(tasks)
 
 		return context.JSON(fiber.Map{
 			"total":    len(keys),
