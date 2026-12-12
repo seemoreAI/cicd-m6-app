@@ -46,7 +46,9 @@ update_files() {
     yq_edit "(select(.kind == \"Deployment\") | .spec.template.spec.containers[] | select(.name == \"$SERVICE\") | .image) = \"$IMAGE\"" "$manifest"
     yq_edit "(select(.kind == \"Pod\") | .spec.containers[] | select(.name == \"$SERVICE\") | .image) = \"$IMAGE\"" "$manifest"
     yq_edit ".$SERVICE.tag = \"$TAG\" | .$SERVICE.tag style=\"single\"" charts/task-manager/values.yaml
-    yq_edit "(.images[] | select(.name == \"$IMAGE_NAME\")).newTag = \"$TAG\" | (.images[] | select(.name == \"$IMAGE_NAME\")).newTag style=\"single\"" kustomize/overlays/prd/kustomization.yaml
+    for overlay in prd stg; do
+        yq_edit "(.images[] | select(.name == \"$IMAGE_NAME\")).newTag = \"$TAG\" | (.images[] | select(.name == \"$IMAGE_NAME\")).newTag style=\"single\"" "kustomize/overlays/$overlay/kustomization.yaml"
+    done
 }
 
 WORKDIR="$(mktemp -d)"
