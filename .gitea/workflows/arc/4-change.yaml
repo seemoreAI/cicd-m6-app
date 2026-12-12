@@ -24,7 +24,7 @@ jobs:
           cd task-manager-infra
 
           export ARC_IMAGE="${{ env.REGISTRY_URL }}/task-manager-archiver:$ARC_TAG"
-          yq -iy "if .kind == \"Pod\" then (.spec.containers[] | select(.name == \"archiver\") | .image) = \"$ARC_IMAGE\" else . end" manifests/archiver.yaml
+          yq -i "if .kind == \"Pod\" then (.spec.containers[] | select(.name == \"archiver\") | .image) = \"$ARC_IMAGE\" else . end" manifests/archiver.yaml
           yq -i ".archiver.tag = \"$ARC_TAG\"" charts/task-manager/values.yaml
           yq -i "( .images[] | select(.name == \"${{ env.REGISTRY_URL }}/task-manager-archiver\") ).newTag = \"$ARC_TAG\"" kustomize/overlays/prd/kustomization.yaml
 
