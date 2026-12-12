@@ -83,7 +83,7 @@ pipeline {
                         sh "git clone http://${REPO_USER}:${REPO_PASS}@192.168.56.12:3000/vagrant/task-manager-infra.git infra-repo"
 
                         dir('infra-repo') {
-                            sh "yq -iy '( .spec.containers[] | select(.name == \"monitor\") ).image = \"${REGISTRY_URL}/task-manager-monitor:${BUILD_NUMBER}\"' manifests/monitor.yaml"
+                            sh """yq -iy 'if .kind == "Pod" then (.spec.containers[] | select(.name == "monitor") | .image) = "${REGISTRY_URL}/task-manager-monitor:${BUILD_NUMBER}" else . end' manifests/monitor.yaml"""
                             sh "yq -iy '.monitor.tag = \"${BUILD_NUMBER}\"' charts/task-manager/values.yaml"
                             sh "yq -iy '( .images[] | select(.name == \"${REGISTRY_URL}/task-manager-monitor\") ).newTag = \"${BUILD_NUMBER}\"' kustomize/overlays/prd/kustomization.yaml"
 
